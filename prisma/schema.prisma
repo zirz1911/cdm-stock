@@ -1,0 +1,32 @@
+// Prisma Schema for CDM Stock Inventory
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model InventoryItem {
+  serial_number String   @id
+  model_name    String
+  hardware_spec Json
+  status        ItemStatus @default(IN_STOCK)
+  location      String   @default("Unknown")
+  mac_address   String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("inventory_items")
+}
+
+enum ItemStatus {
+  IN_STOCK
+  TESTING
+  DEPLOYED
+  SOLD
+  INACTIVE
+  FIXING
+}
