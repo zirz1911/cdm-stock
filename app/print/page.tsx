@@ -1,10 +1,22 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import LabelCard from "@/components/LabelCard";
 import PrintButton from "@/components/PrintButton";
 import PdfExport from "@/components/PdfExport";
+
+function statusBadge(status: string) {
+  const map: Record<string, string> = {
+    IN_STOCK:  "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    TESTING:   "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    DEPLOYED:  "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    SOLD:      "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    INACTIVE:  "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    FIXING:    "bg-rose-500/10 text-rose-400 border-rose-500/20",
+  };
+  const cls = map[status] || "bg-slate-500/10 text-slate-400 border-slate-500/20";
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border ${cls}`}>{status.replace("_", " ")}</span>;
+}
 
 export default function PrintPage() {
   const [items, setItems] = useState<any[]>([]);
@@ -24,39 +36,49 @@ export default function PrintPage() {
   const selectedItems = items.filter((i) => selected.has(i.serial_number));
 
   return (
-    <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6 text-foreground">
-      <div className="flex items-center gap-3">
-        <Link href="/" className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-700 shrink-0">← หน้าแรก</Link>
-        <h1 className="text-xl sm:text-2xl font-bold">พิมพ์ฉลาก / ส่งออก PDF</h1>
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-white">พิมพ์ฉลาก / ส่งออก PDF</h1>
+        <p className="text-slate-400 text-sm mt-0.5">เลือกอุปกรณ์เพื่อสร้างฉลากหรือส่งออก PDF</p>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-x-auto">
-        <table className="w-full text-sm min-w-[480px]">
-          <thead className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white">
-            <tr>
-              <th className="px-3 sm:px-4 py-2 text-left">เลือก</th>
-              <th className="px-3 sm:px-4 py-2 text-left">Serial</th>
-              <th className="px-3 sm:px-4 py-2 text-left">รุ่น</th>
-              <th className="px-3 sm:px-4 py-2 text-left">สถานะ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {items.map((item) => (
-              <tr key={item.serial_number} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                <td className="px-3 sm:px-4 py-2">
-                  <input type="checkbox" checked={selected.has(item.serial_number)} onChange={() => toggle(item.serial_number)} />
-                </td>
-                <td className="px-3 sm:px-4 py-2 font-mono">{item.serial_number}</td>
-                <td className="px-3 sm:px-4 py-2">{item.model_name}</td>
-                <td className="px-3 sm:px-4 py-2">{item.status}</td>
+      <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-800 bg-slate-900/80">
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider w-12"></th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Serial</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">รุ่น</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">สถานะ</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {items.map((item) => (
+                <tr key={item.serial_number} className="hover:bg-slate-800/40 transition">
+                  <td className="px-5 py-4">
+                    <label className="inline-flex items-center cursor-pointer">
+                      <input type="checkbox" checked={selected.has(item.serial_number)} onChange={() => toggle(item.serial_number)}
+                        className="w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-600 focus:ring-blue-500/30 focus:ring-2"
+                      />
+                    </label>
+                  </td>
+                  <td className="px-5 py-4 font-mono text-sm text-slate-200">{item.serial_number}</td>
+                  <td className="px-5 py-4 text-slate-300">{item.model_name}</td>
+                  <td className="px-5 py-4">{statusBadge(item.status)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {selectedItems.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-5">
+          <div className="flex items-center gap-2">
+            <div className="w-1 h-5 rounded-full bg-rose-500" />
+            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">ตัวอย่างฉลาก ({selectedItems.length} รายการ)</h2>
+          </div>
           <div id="print-area" className="flex flex-wrap gap-4">
             {selectedItems.map((item) => (
               <LabelCard key={item.serial_number} serialNumber={item.serial_number} showActions={false} />

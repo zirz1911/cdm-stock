@@ -7,6 +7,24 @@ import Link from "next/link";
 const MODEL_PRESETS = ["Arm compute Note 8", "Arm compute S7", "Arm compute Note 8 Rooted"];
 const LOCATION_PRESETS = ["Office", "Server room", "Khon-kaen Data Center"];
 
+function Input({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-slate-400 mb-1.5">{label}</label>
+      <input {...props} className="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition" />
+    </div>
+  );
+}
+
+function Select({ label, children, ...props }: { label: string } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-slate-400 mb-1.5">{label}</label>
+      <select {...props} className="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none">{children}</select>
+    </div>
+  );
+}
+
 export default function NewItemPage() {
   const router = useRouter();
   const [model_name, setModelName] = useState("");
@@ -38,97 +56,82 @@ export default function NewItemPage() {
       const res = await fetch("/api/items", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model_name: finalModel,
-          hardware_spec,
-          location: finalLocation || "Unknown",
-          status,
-        }),
+        body: JSON.stringify({ model_name: finalModel, hardware_spec, location: finalLocation || "Unknown", status }),
       });
       const data = await res.json();
-      if (res.ok) { setResult(data); } else { alert(data.error || "เกิดข้อผิดพลาด"); }
+      if (res.ok) setResult(data); else alert(data.error || "เกิดข้อผิดพลาด");
     } catch { alert("เกิดข้อผิดพลาด"); }
     finally { setLoading(false); }
   }
 
   return (
-    <div className="max-w-xl mx-auto p-4 sm:p-6 space-y-4 text-foreground">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/items" className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-700">← รายการทั้งหมด</Link>
-        <Link href="/" className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-700">หน้าแรก</Link>
-      </div>
-
-      <h1 className="text-xl sm:text-2xl font-bold">เพิ่มอุปกรณ์ใหม่</h1>
+    <div className="max-w-xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
       {!result ? (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <>
           <div>
-            <label className="block text-sm font-medium mb-1">รุ่น *</label>
-            <select required className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-              value={model_name} onChange={(e) => setModelName(e.target.value)}>
-              <option value="">-- เลือกรุ่น --</option>
-              {MODEL_PRESETS.map((m) => <option key={m} value={m}>{m}</option>)}
-              <option value="__other__">อื่นๆ (ระบุเอง)</option>
-            </select>
-            {model_name === "__other__" && (
-              <input className="w-full mt-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-                placeholder="ระบุรุ่น" value={modelOther} onChange={(e) => setModelOther(e.target.value)} />
-            )}
+            <h1 className="text-2xl font-bold text-white">เพิ่มอุปกรณ์ใหม่</h1>
+            <p className="text-slate-400 text-sm mt-0.5">กรอกข้อมูลอุปกรณ์เพื่อบันทึกเข้าระบบ</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">CPU</label>
-              <input className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2" value={cpu} onChange={(e) => setCpu(e.target.value)} />
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-5">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-1 h-5 rounded-full bg-blue-500" />
+                <span className="text-sm font-semibold text-slate-300 uppercase tracking-wider">ข้อมูลทั่วไป</span>
+              </div>
+              <Select label="รุ่น *" required value={model_name} onChange={(e) => setModelName(e.target.value)}>
+                <option value="">เลือกรุ่น</option>
+                {MODEL_PRESETS.map((m) => <option key={m} value={m}>{m}</option>)}
+                <option value="__other__">อื่นๆ (ระบุเอง)</option>
+              </Select>
+              {model_name === "__other__" && <Input label="ระบุรุ่น" placeholder="เช่น Custom-built Server 01" value={modelOther} onChange={(e) => setModelOther(e.target.value)} />}
+              <Select label="สถานที่" value={location} onChange={(e) => setLocation(e.target.value)}>
+                <option value="">เลือกสถานที่</option>
+                {LOCATION_PRESETS.map((l) => <option key={l} value={l}>{l}</option>)}
+                <option value="__other__">อื่นๆ (ระบุเอง)</option>
+              </Select>
+              {location === "__other__" && <Input label="ระบุสถานที่" placeholder="เช่น Warehouse A" value={locationOther} onChange={(e) => setLocationOther(e.target.value)} />}
+              <Select label="สถานะ" value={status} onChange={(e) => setStatus(e.target.value)}>
+                <option value="IN_STOCK">In Stock</option>
+                <option value="TESTING">Testing</option>
+                <option value="DEPLOYED">Deployed</option>
+                <option value="SOLD">Sold</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="FIXING">Fixing</option>
+              </Select>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">RAM</label>
-              <input className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2" value={ram} onChange={(e) => setRam(e.target.value)} />
+
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-5">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-1 h-5 rounded-full bg-emerald-500" />
+                <span className="text-sm font-semibold text-slate-300 uppercase tracking-wider">สเปกฮาร์ดแวร์</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input label="CPU" placeholder="เช่น AMD Ryzen 9 9950X" value={cpu} onChange={(e) => setCpu(e.target.value)} />
+                <Input label="RAM" placeholder="เช่น 64GB DDR5" value={ram} onChange={(e) => setRam(e.target.value)} />
+              </div>
+              <Input label="Storage" placeholder="เช่น 8TB NVMe SSD" value={storage} onChange={(e) => setStorage(e.target.value)} />
+              <Input label="GPU" placeholder="เช่น RTX 5070Ti 16GB x2" value={gpu} onChange={(e) => setGpu(e.target.value)} />
             </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Storage</label>
-            <input className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2" value={storage} onChange={(e) => setStorage(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">GPU</label>
-            <input className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2" value={gpu} onChange={(e) => setGpu(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">สถานที่</label>
-            <select className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-              value={location} onChange={(e) => setLocation(e.target.value)}>
-              <option value="">-- เลือกสถานที่ --</option>
-              {LOCATION_PRESETS.map((l) => <option key={l} value={l}>{l}</option>)}
-              <option value="__other__">อื่นๆ (ระบุเอง)</option>
-            </select>
-            {location === "__other__" && (
-              <input className="w-full mt-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-                placeholder="ระบุสถานที่" value={locationOther} onChange={(e) => setLocationOther(e.target.value)} />
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">สถานะ</label>
-            <select className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-              value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="IN_STOCK">In Stock</option>
-              <option value="TESTING">Testing</option>
-              <option value="DEPLOYED">Deployed</option>
-              <option value="SOLD">Sold</option>
-              <option value="INACTIVE">Inactive</option>
-              <option value="FIXING">Fixing</option>
-            </select>
-          </div>
-          <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 py-2 font-medium hover:bg-zinc-700 dark:hover:bg-zinc-200 disabled:opacity-50">
-            {loading ? "กำลังบันทึก..." : "บันทึก"}
-          </button>
-        </form>
+
+            <button type="submit" disabled={loading}
+              className="w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-blue-900/20"
+            >
+              {loading ? "กำลังบันทึก..." : "บันทึกอุปกรณ์"}
+            </button>
+          </form>
+        </>
       ) : (
-        <div className="space-y-4">
-          <p className="text-green-700 font-medium">บันทึกสำเร็จ! Serial: {result.serial_number}</p>
-          <button onClick={() => router.push(`/items/${result.serial_number}`)}
-            className="w-full rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 py-2 font-medium hover:bg-zinc-700 dark:hover:bg-zinc-200">ดูรายละเอียด / พิมพ์ฉลาก</button>
-          <button onClick={() => { setResult(null); setModelName(""); setModelOther(""); setCpu(""); setRam(""); setStorage(""); setGpu(""); setLocation(""); setLocationOther(""); }}
-            className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-2 font-medium hover:bg-zinc-50 dark:hover:bg-zinc-700">เพิ่มรายการถัดไป</button>
+        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-5">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+            <svg className="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+          </div>
+          <h2 className="text-lg font-bold text-white">บันทึกสำเร็จ!</h2>
+          <p className="text-slate-400">Serial Number: <span className="font-mono text-emerald-400">{result.serial_number}</span></p>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onClick={() => router.push(`/items/${result.serial_number}`)} className="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition">ดูรายละเอียด / พิมพ์ฉลาก</button>
+            <button onClick={() => { setResult(null); setModelName(""); setModelOther(""); setCpu(""); setRam(""); setStorage(""); setGpu(""); setLocation(""); setLocationOther(""); }}
+              className="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition">เพิ่มรายการถัดไป</button>
+          </div>
         </div>
       )}
     </div>
