@@ -21,14 +21,22 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ se
   try {
     const { serial } = await params;
     const body = await request.json();
-    const { status, location } = body;
+    const {
+      model_name,
+      hardware_spec,
+      status,
+      location,
+    } = body;
+
+    const updateData: any = {};
+    if (model_name !== undefined) updateData.model_name = model_name;
+    if (hardware_spec !== undefined) updateData.hardware_spec = hardware_spec;
+    if (status !== undefined) updateData.status = status;
+    if (location !== undefined) updateData.location = location;
 
     const updated = await prisma.inventoryItem.update({
       where: { serial_number: serial },
-      data: {
-        ...(status ? { status } : {}),
-        ...(location !== undefined ? { location } : {}),
-      },
+      data: updateData,
     });
 
     return NextResponse.json(updated);

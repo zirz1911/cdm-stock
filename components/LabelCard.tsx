@@ -1,24 +1,31 @@
-﻿"use client";
+"use client";
 
 import { useRef, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import Barcode from "react-barcode";
-import { toPng } from "html-to-image";
+import { captureElementAsPng } from "@/lib/label-export";
 
 interface Props {
   serialNumber: string;
   showActions?: boolean;
 }
 
+function getBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080";
+}
+
 export default function LabelCard({ serialNumber, showActions = true }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080";
+  const baseUrl = getBaseUrl();
   const url = `${baseUrl}/items/${serialNumber}`;
 
   const handleSave = useCallback(async () => {
     if (!cardRef.current) return;
     try {
-      const dataUrl = await toPng(cardRef.current, { cacheBust: true, backgroundColor: "#ffffff", pixelRatio: 2 });
+      const dataUrl = await captureElementAsPng(cardRef.current);
       const link = document.createElement("a");
       link.download = `${serialNumber}-label.png`;
       link.href = dataUrl;
@@ -33,6 +40,8 @@ export default function LabelCard({ serialNumber, showActions = true }: Props) {
     <div className="space-y-3 w-full max-w-full sm:max-w-md">
       <div
         ref={cardRef}
+        data-label-card="true"
+        data-label-serial={serialNumber}
         className="inline-flex items-stretch gap-3 sm:gap-4 rounded-xl border-2 border-slate-900 bg-white p-3 sm:p-4 w-full shadow-lg"
       >
         <div className="flex flex-col justify-between flex-1 min-w-0 overflow-hidden">

@@ -27,9 +27,9 @@ export default function PrintButton({ targetId }: Props) {
             handlePrint();
           }
         }}
-        className="rounded-lg bg-zinc-900 text-white px-4 py-2 font-medium hover:bg-zinc-700"
+        className="rounded-lg bg-slate-800 border border-slate-700 text-white px-4 py-2 font-medium hover:bg-slate-700 transition"
       >
-        พิมพ์ฉลาก (เครื่องความร้อน)
+        พิมพ์ฉลาก (เครื่องพิมพ์)
       </button>
     </>
   );
